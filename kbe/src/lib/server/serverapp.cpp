@@ -123,6 +123,9 @@ bool ServerApp::loadConfig()
 //-------------------------------------------------------------------------------------		
 bool ServerApp::installSignals()
 {
+	// The SignalHandlers singleton has no other construction site in the tree;
+	// build it here on first use, otherwise getSingleton() below asserts.
+	static SignalHandlers s_signalHandlers;
 	g_kbeSignalHandlers.attachApp(this);
 	g_kbeSignalHandlers.ignoreSignal(SIGPIPE);
 	g_kbeSignalHandlers.addSignal(SIGINT, this);
