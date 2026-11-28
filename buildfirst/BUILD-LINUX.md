@@ -195,5 +195,8 @@ above. Nothing on the server link lines references apr/expat anyway.
   and a non-executable launcher fails silently. dbmgr creates the
   entity tables (`tbl_Account`, `tbl_Avatar`, ...) on first contact
   with the database.
-- known issue (tool, not server): the `bots` client asserts at startup
-  (`Singleton<Config>::getSingleton()`); server apps are unaffected.
+- bots login tool: started against a settled cluster it registers
+  accounts through loginapp/dbmgr into `tbl_Account` (verified);
+  started within the first seconds of `start.sh` bootstrap it can
+  abort on `Singleton<Config>::getSingleton()` — start it after the
+  manager processes are up.
