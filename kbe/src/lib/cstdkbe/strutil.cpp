@@ -109,7 +109,7 @@ namespace strutil {
 		return kbe_ltrim(kbe_rtrim(s));
 	}
 
-	// ×Ö·û´®Ìæ»»
+	// ï¿½Ö·ï¿½ï¿½ï¿½ï¿½æ»»
 	int kbe_replace(std::string& str,  const std::string& pattern,  const std::string& newpat) 
 	{ 
 		int count = 0; 
@@ -187,7 +187,9 @@ namespace strutil {
 		int len = (strlen(cs) + 1) * 4;
 		wchar_t* ccattr =(wchar_t *)malloc(len);
 		memset(ccattr, 0, len);
-		size_t slen = mbstowcs(ccattr, cs, len);
+		// mbstowcs' limit counts wchar_t elements, not bytes; passing the
+		// byte count overflows the buffer (glibc _FORTIFY_SOURCE aborts).
+		size_t slen = mbstowcs(ccattr, cs, len / sizeof(wchar_t));
 		if(outlen)
 			*outlen = slen;
 		return ccattr;
@@ -204,7 +206,7 @@ namespace strutil {
 		size_t result;   
 		iconv_t env;   
 	   
-		env = iconv_open("UTF8", "WCHAR_T");   
+		env = iconv_open("UTF8", " WCHAR_T");   
 		result = iconv(env,(char**)&in,(size_t*)&in_len,(char**)&out,(size_t*)&out_max);        
 		iconv_close(env);   
 		return (int) result;   
@@ -242,7 +244,7 @@ namespace strutil {
 	#else   
 		size_t result;   
 		iconv_t env;   
-		env = iconv_open("WCHAR_T", "UTF8");   
+		env = iconv_open("WCHAR_T", " UTF8");   
 		result = iconv(env,(char**)&in, (size_t*)&in_len, (char**)&out,(size_t*)&out_max);   
 		iconv_close(env);   
 		return (int) result;   
