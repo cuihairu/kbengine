@@ -62,6 +62,10 @@ along with KBEngine.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "../../server/tools/message_log/messagelog_interface.hpp"
 
+#ifdef unix
+#include <execinfo.h>
+#include <cxxabi.h>
+#endif
 namespace KBEngine{
 	
 KBE_SINGLETON_INIT(DebugHelper);
@@ -115,7 +119,11 @@ bufferedLogPackets_(),
 syncStarting_(false),
 pNetworkInterface_(NULL),
 pDispatcher_(NULL),
-scriptMsgType_(log4cxx::ScriptLevel::SCRIPT_INT)
+#ifndef NO_USE_LOG4CXX
+		scriptMsgType_(log4cxx::ScriptLevel::SCRIPT_INT)
+#else
+		scriptMsgType_(0)
+#endif
 {
 }
 
@@ -434,8 +442,10 @@ void DebugHelper::script_msg(std::string s)
 	onMessage(KBELOG_SCRIPT, s.c_str(), s.size());
 
 #if KBE_PLATFORM == PLATFORM_WIN32
+#ifndef NO_USE_LOG4CXX
 	if(log4cxx::ScriptLevel::SCRIPT_ERR == scriptMsgType_)
 		printf("[S_ERROR]: %s", s.c_str());
+#endif
 #endif
 }
 
@@ -509,8 +519,6 @@ void DebugHelper::critical_msg(std::string s)
 //-------------------------------------------------------------------------------------
 #ifdef unix
 #define MAX_DEPTH 50
-#include <execinfo.h>
-#include <cxxabi.h>
 
 void DebugHelper::backtrace_msg()
 {

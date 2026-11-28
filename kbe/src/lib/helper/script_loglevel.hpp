@@ -78,5 +78,26 @@ namespace log4cxx
    };
 }
 
+#else
+
+namespace log4cxx
+{
+    // Minimal stand-in for builds without log4cxx (NO_USE_LOG4CXX=1):
+    // only the LOG_TYPE_* constants are needed. Values mirror the
+    // log4cxx branch (Level::INFO_INT == 20000).
+    class ScriptLevel
+    {
+    public:
+        enum
+        {
+            SCRIPT_INT = 21000,
+            SCRIPT_INFO = 21001,
+            SCRIPT_ERR = 21002,
+            SCRIPT_DBG = 21003,
+            SCRIPT_WAR = 21004,
+        };
+    };
+}
+
 #endif
 #endif

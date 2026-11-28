@@ -75,8 +75,8 @@ state_(C_STATE_INIT)
 	networkInterface_.pChannelDeregisterHandler(this);
 
 	// 初始化mailbox模块获取channel函数地址
-	EntityMailbox::setFindChannelFunc(std::tr1::bind(&ClientApp::findChannelByMailbox, this, 
-		std::tr1::placeholders::_1));
+	EntityMailbox::setFindChannelFunc(std::bind(&ClientApp::findChannelByMailbox, this, 
+		std::placeholders::_1));
 
 	KBEngine::Mercury::MessageHandlers::pMainMessageHandlers = &ClientInterface::messageHandlers;
 
