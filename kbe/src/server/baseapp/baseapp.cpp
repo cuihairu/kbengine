@@ -143,8 +143,8 @@ Baseapp::Baseapp(Mercury::EventDispatcher& dispatcher,
 	KBEngine::Mercury::MessageHandlers::pMainMessageHandlers = &BaseappInterface::messageHandlers;
 
 	// hook mailboxcall
-	static EntityMailbox::MailboxCallHookFunc mailboxCallHookFunc = std::tr1::bind(&Baseapp::createMailboxCallEntityRemoteMethod, this, 
-		std::tr1::placeholders::_1, std::tr1::placeholders::_2);
+	static EntityMailbox::MailboxCallHookFunc mailboxCallHookFunc = std::bind(&Baseapp::createMailboxCallEntityRemoteMethod, this, 
+		std::placeholders::_1, std::placeholders::_2);
 
 	EntityMailbox::setMailboxCallHookFunc(&mailboxCallHookFunc);
 }
@@ -1673,7 +1673,7 @@ PyObject* Baseapp::__py_charge(PyObject* self, PyObject* args)
 
 	if(Baseapp::getSingleton().isShuttingdown())
 	{
-		PyErr_Format(PyExc_TypeError, "KBEngine::charge(%s): shuttingdown, operation not allowed! dbid=%"PRIu64, 
+		PyErr_Format(PyExc_TypeError, "KBEngine::charge(%s): shuttingdown, operation not allowed! dbid=%" PRIu64, 
 			pChargeID, dbid);
 
 		PyErr_PrintEx(0);

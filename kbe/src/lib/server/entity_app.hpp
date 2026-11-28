@@ -238,12 +238,12 @@ pyCallbackMgr_()
 	idClient_.pApp(this);
 
 	// 初始化mailbox模块获取entity实体函数地址
-	EntityMailbox::setGetEntityFunc(std::tr1::bind(&EntityApp<E>::tryGetEntityByMailbox, this, 
-		std::tr1::placeholders::_1, std::tr1::placeholders::_2));
+	EntityMailbox::setGetEntityFunc(std::bind(&EntityApp<E>::tryGetEntityByMailbox, this, 
+		std::placeholders::_1, std::placeholders::_2));
 
 	// 初始化mailbox模块获取channel函数地址
-	EntityMailbox::setFindChannelFunc(std::tr1::bind(&EntityApp<E>::findChannelByMailbox, this, 
-		std::tr1::placeholders::_1));
+	EntityMailbox::setFindChannelFunc(std::bind(&EntityApp<E>::findChannelByMailbox, this, 
+		std::placeholders::_1));
 }
 
 template<class E>
@@ -644,7 +644,7 @@ template<class E>
 void EntityApp<E>::handleGameTick()
 {
 	// time_t t = ::time(NULL);
-	// DEBUG_MSG("EntityApp::handleGameTick[%"PRTime"]:%u\n", t, time_);
+	// DEBUG_MSG("EntityApp::handleGameTick[%" PRTime"]:%u\n", t, time_);
 
 	g_kbetime++;
 	threadPool_.onMainThreadTick();

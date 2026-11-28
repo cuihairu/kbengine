@@ -103,7 +103,7 @@ Componentbridge::Componentbridge(Mercury::NetworkInterface & networkInterface,
 Componentbridge::~Componentbridge()
 {
 	//dispatcher().cancelFrequentTask(this);
-	//DEBUG_MSG("Componentbridge::~Componentbridge(): local interface(componentType=%s, componentID=%"PRAppID")!\n", 
+	//DEBUG_MSG("Componentbridge::~Componentbridge(): local interface(componentType=%s, componentID=%" PRAppID")!\n", 
 	//	COMPONENT_NAME_EX(componentType_), componentID_);
 
 	getComponents().clear(0, false);

@@ -110,7 +110,7 @@ void Cellappmgr::updateBestCellapp()
 void Cellappmgr::handleGameTick()
 {
 	 //time_t t = ::time(NULL);
-	 //DEBUG_MSG("CellApp::handleGameTick[%"PRTime"]:%u\n", t, time_);
+	 //DEBUG_MSG("CellApp::handleGameTick[%" PRTime"]:%u\n", t, time_);
 	
 	g_kbetime++;
 	threadPool_.onMainThreadTick();
@@ -167,9 +167,9 @@ COMPONENT_ID Cellappmgr::findFreeCellapp(void)
 		return 0;
 
 	/*
-	std::tr1::mt19937 engine;
-	std::tr1::uniform_int<int> unif(1, components.size());
-	std::tr1::variate_generator<std::tr1::mt19937, std::tr1::uniform_int<int> > generator (engine, unif);
+	std::mt19937 engine;
+	std::uniform_int<int> unif(1, components.size());
+	std::variate_generator<std::mt19937, std::uniform_int<int> > generator (engine, unif);
 	COMPONENT_MAP::iterator iter = components.begin();
 	int index = 0;
 	for(int i=0; i<10; i++)

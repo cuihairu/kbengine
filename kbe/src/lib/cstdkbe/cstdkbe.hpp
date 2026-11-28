@@ -273,8 +273,8 @@ inline bool validName(const std::string& name)
 inline bool email_isvalid(const char *address) 
 {
 #ifdef USE_REGEX
-	std::tr1::regex _mail_pattern("([a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)");
-	return std::tr1::regex_match(accountName, _mail_pattern);
+	std::regex _mail_pattern("([a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)");
+	return std::regex_match(accountName, _mail_pattern);
 #endif
 	int len = strlen(address);
 	if(len <= 3)

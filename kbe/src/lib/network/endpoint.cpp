@@ -474,7 +474,7 @@ int EndPoint::getBufferSize(int optname) const
 	{
 		ERROR_MSG(boost::format("EndPoint::getBufferSize: "
 			"Failed to read option %1%: %2%\n") %
-			(optname == SO_SNDBUF ? "SO_SNDBUF" : "SO_RCVBUF") %
+			(optname == SO_SNDBUF ? "SO_SNDBUF" : " SO_RCVBUF") %
 			kbe_strerror());
 
 		return -1;

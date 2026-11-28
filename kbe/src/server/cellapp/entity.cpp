@@ -114,8 +114,8 @@ pyPositionChangedCallback_(),
 pyDirectionChangedCallback_(),
 layer_(0)
 {
-	pyPositionChangedCallback_ = std::tr1::bind(&Entity::onPyPositionChanged, this);
-	pyDirectionChangedCallback_ = std::tr1::bind(&Entity::onPyDirectionChanged, this);
+	pyPositionChangedCallback_ = std::bind(&Entity::onPyPositionChanged, this);
+	pyDirectionChangedCallback_ = std::bind(&Entity::onPyDirectionChanged, this);
 	pPyPosition_ = new script::ScriptVector3(&getPosition(), &pyPositionChangedCallback_);
 	pPyDirection_ = new script::ScriptVector3(&getDirection().dir, &pyDirectionChangedCallback_);
 

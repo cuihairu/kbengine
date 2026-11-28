@@ -83,7 +83,7 @@ void Baseappmgr::handleTimeout(TimerHandle handle, void * arg)
 void Baseappmgr::handleGameTick()
 {
 	 //time_t t = ::time(NULL);
-	 //DEBUG_MSG("CellApp::handleGameTick[%"PRTime"]:%u\n", t, time_);
+	 //DEBUG_MSG("CellApp::handleGameTick[%" PRTime"]:%u\n", t, time_);
 	
 	g_kbetime++;
 	updateBestBaseapp();

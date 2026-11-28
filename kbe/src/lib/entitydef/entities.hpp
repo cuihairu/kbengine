@@ -35,7 +35,7 @@ along with KBEngine.  If not, see <http://www.gnu.org/licenses/>.
 #else
 // linux include
 #include <errno.h>
-#include <tr1/unordered_map>
+#include <unordered_map>
 #endif
 	
 namespace KBEngine{

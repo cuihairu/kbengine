@@ -134,7 +134,7 @@ void Dbmgr::handleTimeout(TimerHandle handle, void * arg)
 void Dbmgr::handleMainTick()
 {
 	 //time_t t = ::time(NULL);
-	 //DEBUG_MSG("Dbmgr::handleGameTick[%"PRTime"]:%u\n", t, time_);
+	 //DEBUG_MSG("Dbmgr::handleGameTick[%" PRTime"]:%u\n", t, time_);
 	
 	g_kbetime++;
 	threadPool_.onMainThreadTick();

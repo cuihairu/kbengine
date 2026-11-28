@@ -46,8 +46,8 @@ extern "C" PyObject* PyInit_pyexpat(void);
 pyfunc g_funs[] = {&PyInit_pyexpat, &PyInit__socket, &PyInit__ssl, &PyInit__hashlib, 
 &PyInit_select, &PyInit__ctypes, &PyInit__elementtree, &PyInit_unicodedata, NULL};
 
-const char* g_sfuns[] = {"PyInit_pyexpat", "PyInit__socket", "PyInit__ssl", "PyInit__hashlib", 
-"PyInit_select", "PyInit__ctypes", "PyInit__elementtree", "PyInit_unicodedata", ""};
+const char* g_sfuns[] = {"PyInit_pyexpat", " PyInit__socket", " PyInit__ssl", " PyInit__hashlib", 
+"PyInit_select", " PyInit__ctypes", " PyInit__elementtree", " PyInit_unicodedata", ""};
 
 //-------------------------------------------------------------------------------------
 bool install_py_dlls(void)

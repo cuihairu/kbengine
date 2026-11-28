@@ -65,8 +65,8 @@ Cellapp::Cellapp(Mercury::EventDispatcher& dispatcher,
 	KBEngine::Mercury::MessageHandlers::pMainMessageHandlers = &CellappInterface::messageHandlers;
 
 	// hook mailboxcall
-	static EntityMailbox::MailboxCallHookFunc mailboxCallHookFunc = std::tr1::bind(&Cellapp::createMailboxCallEntityRemoteMethod, this, 
-		std::tr1::placeholders::_1, std::tr1::placeholders::_2);
+	static EntityMailbox::MailboxCallHookFunc mailboxCallHookFunc = std::bind(&Cellapp::createMailboxCallEntityRemoteMethod, this, 
+		std::placeholders::_1, std::placeholders::_2);
 
 	EntityMailbox::setMailboxCallHookFunc(&mailboxCallHookFunc);
 }

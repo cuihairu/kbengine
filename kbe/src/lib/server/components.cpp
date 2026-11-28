@@ -255,7 +255,7 @@ void Components::removeComponentFromChannel(Mercury::Channel * pChannel)
 					COMPONENT_NAME_EX(componentType) % (*iter).cid);
 
 #if KBE_PLATFORM == PLATFORM_WIN32
-				printf("[WARNING]: %s.\n", (boost::format("Components::removeComponentFromChannel: %1% : %2%.\n") %
+				printf("[WARNING]: %s.\n", (boost::format(" Components::removeComponentFromChannel: %1% : %2%.\n") %
 					COMPONENT_NAME_EX(componentType) % (*iter).cid).str().c_str());
 #endif
 				iter = components.erase(iter);

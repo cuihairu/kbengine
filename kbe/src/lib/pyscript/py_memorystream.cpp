@@ -218,8 +218,8 @@ PyObject* PyMemoryStream::__py_append(PyObject* self, PyObject* args, PyObject* 
 		pyobj->stream().appendBlob(PyBytes_AS_STRING(obj), PyBytes_GET_SIZE(obj));
 		Py_DECREF(obj);
 	}
-	else if(strcmp(type, "PYTHON") == 0 || strcmp(type, "PY_DICT") == 0
-		 || strcmp(type, "PY_TUPLE") == 0  || strcmp(type, "PY_LIST") == 0)
+	else if(strcmp(type, "PYTHON") == 0 || strcmp(type, " PY_DICT") == 0
+		 || strcmp(type, "PY_TUPLE") == 0  || strcmp(type, " PY_LIST") == 0)
 	{
 		std::string datas = Pickler::pickle(pyVal);
 		pyobj->stream().appendBlob(datas);
@@ -373,8 +373,8 @@ PyObject* PyMemoryStream::__py_pop(PyObject* self, PyObject* args, PyObject* kwa
 
 			return ret;
 		}
-		else if(strcmp(type, "PYTHON") == 0 || strcmp(type, "PY_DICT") == 0
-			 || strcmp(type, "PY_TUPLE") == 0  || strcmp(type, "PY_LIST") == 0)
+		else if(strcmp(type, "PYTHON") == 0 || strcmp(type, " PY_DICT") == 0
+			 || strcmp(type, "PY_TUPLE") == 0  || strcmp(type, " PY_LIST") == 0)
 		{
 			std::string s;
 			pyobj->stream().readBlob(s);

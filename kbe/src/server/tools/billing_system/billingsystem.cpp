@@ -159,7 +159,7 @@ void BillingSystem::handleTimeout(TimerHandle handle, void * arg)
 void BillingSystem::handleMainTick()
 {
 	 //time_t t = ::time(NULL);
-	 //DEBUG_MSG("BillingSystem::handleGameTick[%"PRTime"]:%u\n", t, time_);
+	 //DEBUG_MSG("BillingSystem::handleGameTick[%" PRTime"]:%u\n", t, time_);
 	
 	g_kbetime++;
 	threadPool_.onMainThreadTick();
