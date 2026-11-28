@@ -21,7 +21,7 @@ GENERAL=Makefile
 #TEST=camelliatest.c
 APPS=
 
-LIB=$(TOP)/libcrypto.a
+LIB= $(KBE_ROOT)/kbe/src/libs/libcrypto.a
 LIBSRC=camellia.c cmll_misc.c cmll_ecb.c cmll_cbc.c cmll_ofb.c \
 	   cmll_cfb.c cmll_ctr.c 
 

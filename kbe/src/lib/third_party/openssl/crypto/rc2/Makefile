@@ -16,7 +16,7 @@ GENERAL=Makefile
 TEST=rc2test.c
 APPS=
 
-LIB=$(TOP)/libcrypto.a
+LIB= $(KBE_ROOT)/kbe/src/libs/libcrypto.a
 LIBSRC=rc2_ecb.c rc2_skey.c rc2_cbc.c rc2cfb64.c rc2ofb64.c
 LIBOBJ=rc2_ecb.o rc2_skey.o rc2_cbc.o rc2cfb64.o rc2ofb64.o
 

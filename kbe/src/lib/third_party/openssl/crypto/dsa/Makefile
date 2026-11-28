@@ -16,7 +16,7 @@ GENERAL=Makefile
 TEST=dsatest.c
 APPS=
 
-LIB=$(TOP)/libcrypto.a
+LIB= $(KBE_ROOT)/kbe/src/libs/libcrypto.a
 LIBSRC= dsa_gen.c dsa_key.c dsa_lib.c dsa_asn1.c dsa_vrf.c dsa_sign.c \
 	dsa_err.c dsa_ossl.c dsa_depr.c
 LIBOBJ= dsa_gen.o dsa_key.o dsa_lib.o dsa_asn1.o dsa_vrf.o dsa_sign.o \

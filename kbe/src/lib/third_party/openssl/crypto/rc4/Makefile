@@ -20,7 +20,7 @@ GENERAL=Makefile
 TEST=rc4test.c
 APPS=
 
-LIB=$(TOP)/libcrypto.a
+LIB= $(KBE_ROOT)/kbe/src/libs/libcrypto.a
 LIBSRC=rc4_skey.c rc4_enc.c
 LIBOBJ=rc4_skey.o $(RC4_ENC)
 

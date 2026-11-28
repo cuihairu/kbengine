@@ -7,6 +7,7 @@ ifndef KBE_CONFIG
 	ifeq ($(shell uname -m),x86_64)
 		 KBE_CONFIG=Hybrid64
 	endif
+export KBE_CONFIG
 endif
 
 ALLOW_32BIT_BUILD=1
@@ -188,9 +189,9 @@ endif # USE_PYTHON
 
 ifdef USE_MYSQL
 ifneq (,$(findstring 64,$(KBE_CONFIG)))
-	MYSQL_CONFIG_PATH=/usr/lib64/mysql/mysql_config
+	MYSQL_CONFIG_PATH=mysql_config
 else
-	MYSQL_CONFIG_PATH=/usr/lib/mysql/mysql_config
+	MYSQL_CONFIG_PATH=mysql_config
 endif
 
 LDLIBS += `$(MYSQL_CONFIG_PATH) --libs_r`
@@ -236,8 +237,10 @@ endif
 
 SIGAR_DIR = $(KBE_ROOT)/kbe/src/lib/third_party/sigar
 KBE_INCLUDES += -I$(SIGAR_DIR)/linux
+KBE_INCLUDES += -I/usr/include/tirpc
 #ifeq ($(USE_SIGAR),1)
 LDLIBS += -lsigar
+LDLIBS += -ltirpc
 CPPFLAGS += -DUSE_SIGAR
 #endif
 
@@ -317,7 +320,7 @@ CXXFLAGS += -Wall -Wno-deprecated
 CXXFLAGS += -Wno-uninitialized -Wno-char-subscripts
 CXXFLAGS += -fno-strict-aliasing -Wno-non-virtual-dtor
 CXXFLAGS += -Wno-invalid-offsetof
-CXXFLAGS += -Werror
+CXXFLAGS += -Wno-error=register -Wno-error=overloaded-virtual -Wno-error=literal-suffix -Wno-error=write-strings -std=gnu++11 -fpermissive
 
 CPPFLAGS += -DKBE_SERVER -MMD -DKBE_CONFIG=\"${KBE_CONFIG}\"
 
@@ -372,7 +375,7 @@ endif
 CCFLAGS += $(MY_DEFINES) $(MY_CPPFLAGS)
 LDFLAGS += $(MY_LDFLAGS)
 
-CFLAGS += $(ARCHFLAGS)
+CFLAGS += $(ARCHFLAGS) -fgnu89-inline
 
 #----------------------------------------------------------------------------
 # Build variables
@@ -662,7 +665,7 @@ endif
 ifdef QUIET_BUILD
 	@echo Linking...
 endif
-	$(LINK.cc) -o $@ $(CONFIG_OBJS) $(LDLIBS) $(POSTLINK)
+	$(LINK.cc) -no-pie -o $@ $(CONFIG_OBJS) $(LDLIBS) $(POSTLINK)
 ifdef SEPARATE_DEBUG_INFO
 	@objcopy --only-keep-debug $@ $@.dbg
 	@objcopy --strip-debug $@

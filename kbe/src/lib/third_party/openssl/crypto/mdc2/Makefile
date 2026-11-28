@@ -16,7 +16,7 @@ GENERAL=Makefile
 TEST= mdc2test.c
 APPS=
 
-LIB=$(TOP)/libcrypto.a
+LIB= $(KBE_ROOT)/kbe/src/libs/libcrypto.a
 LIBSRC=mdc2dgst.c mdc2_one.c
 LIBOBJ=mdc2dgst.o mdc2_one.o
 

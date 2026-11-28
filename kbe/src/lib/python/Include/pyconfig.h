@@ -560,7 +560,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 #define Py_UNICODE_SIZE 2
 
 /* Use Python's own small-block memory-allocator. */
-#define WITH_PYMALLOC 1
+/* #undef WITH_PYMALLOC: 8-byte pymalloc alignment breaks gcc15 16-byte malloc alignment assumption */
 
 /* Define if you have clock.  */
 /* #define HAVE_CLOCK */
@@ -1468,7 +1468,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 /* #undef HAVE_STRLCPY */
 
 /* Define to 1 if you have the <stropts.h> header file. */
-#define HAVE_STROPTS_H 1
+/* #undef HAVE_STROPTS_H */
 
 /* Define to 1 if `st_birthtime' is a member of `struct stat'. */
 /* #undef HAVE_STRUCT_STAT_ST_BIRTHTIME */
@@ -1712,7 +1712,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 
 /* Define to 1 if `major', `minor', and `makedev' are declared in
    <sysmacros.h>. */
-/* #undef MAJOR_IN_SYSMACROS */
+#define MAJOR_IN_SYSMACROS 1
 
 /* Define if mvwdelch in curses.h is an expression. */
 #define MVWDELCH_IS_EXPRESSION 1
@@ -1891,7 +1891,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 /* #undef WITH_NEXT_FRAMEWORK */
 
 /* Define if you want to compile in Python-specific mallocs */
-#define WITH_PYMALLOC 1
+/* #undef WITH_PYMALLOC: 8-byte pymalloc alignment breaks gcc15 16-byte malloc alignment assumption */
 
 /* Define if you want to compile in rudimentary thread support */
 #define WITH_THREAD 1

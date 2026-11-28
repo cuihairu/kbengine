@@ -1,18 +1,5 @@
 ### Generated automatically from Makefile.org by Configure.
 
-# kbe: include our common makefile here to get access to the KBE_CONFIG 
-ifndef KBE_ROOT
-export KBE_ROOT := $(subst /kbe/src/lib/third_party/openssl,,$(CURDIR))
-endif
-
-include $(KBE_ROOT)/kbe/src/build/common.mak
-
-# The LIBDIR used by kbe will be overridden in this Makefile,
-# so lets call it something else.
-KBELIBDIR = $(KBE_ROOT)/kbe/src/lib/bin/$(KBE_CONFIG)
-
-
-
 ##
 ## Makefile for OpenSSL
 ##
@@ -25,13 +12,9 @@ SHLIB_VERSION_HISTORY=
 SHLIB_MAJOR=0
 SHLIB_MINOR=9.8
 SHLIB_EXT=.so.$(SHLIB_MAJOR).$(SHLIB_MINOR)
-ifdef x86_64
 PLATFORM=linux-x86_64
-else
-PLATFORM=linux-elf
-endif
-OPTIONS= no-camellia no-cast no-des no-dh no-dsa no-gmp no-krb5 no-md2 no-mdc2 no-rc2 no-rc4 no-rc5 no-rfc3779 no-seed no-shared no-tlsext no-zlib no-zlib-dynamic
-CONFIGURE_ARGS=($PLATFORM)no-cast no-des no-dh no-dsa no-md2 no-mdc2 no-rc2 no-rc4
+OPTIONS= no-asm no-camellia no-gmp no-krb5 no-mdc2 no-rc5 no-rfc3779 no-seed no-shared no-tlsext no-zlib no-zlib-dynamic
+CONFIGURE_ARGS=linux-x86_64 no-asm no-shared
 SHLIB_TARGET=linux-shared
 
 # HERE indicates where this Makefile lives.  This can be used to indicate
@@ -77,22 +60,8 @@ OPENSSLDIR=/usr/local/ssl
 # PKCS1_CHECK - pkcs1 tests.
 
 CC= gcc
-
-# kbe:
-#  KBE_SHARED_CFLAGS is required to be enabled all the time in regular builds
-#  so that any third party Python modules (such as MySQLdb) which
-#  link against this library can successfully do so and be loaded by the
-#  server. This however requires that the machine specific assembly
-#  optimisation must be disabled (ie: the equiv of running ./config -no-asm)
-
-KBE_SHARED_CFLAGS=-fPIC -DOPENSSL_PIC
-
-ifdef x86_64
-CFLAG= $(KBE_SHARED_CFLAGS) -DOPENSSL_THREADS -D_REENTRANT -DDSO_DLFCN -DHAVE_DLFCN_H -m64 -DL_ENDIAN -DTERMIO -O3 -Wall -DMD32_REG_T=int
-else
-CFLAG= $(KBE_SHARED_CFLAGS) -DOPENSSL_THREADS -D_REENTRANT -DDSO_DLFCN -DHAVE_DLFCN_H -m32 -DL_ENDIAN -DTERMIO -O3 -fomit-frame-pointer -Wall -DOPENSSL_IA32_SSE2
-endif
-DEPFLAG= -DOPENSSL_NO_CAMELLIA -DOPENSSL_NO_CAST -DOPENSSL_NO_DES -DOPENSSL_NO_DH -DOPENSSL_NO_DSA -DOPENSSL_NO_GMP -DOPENSSL_NO_MD2 -DOPENSSL_NO_MDC2 -DOPENSSL_NO_RC2 -DOPENSSL_NO_RC4 -DOPENSSL_NO_RC5 -DOPENSSL_NO_RFC3779 -DOPENSSL_NO_SEED -DOPENSSL_NO_TLSEXT 
+CFLAG= -DOPENSSL_THREADS -D_REENTRANT -DDSO_DLFCN -DHAVE_DLFCN_H -m64 -DL_ENDIAN -DTERMIOS -O3 -Wall -DMD32_REG_T=int
+DEPFLAG= -DOPENSSL_NO_CAMELLIA -DOPENSSL_NO_GMP -DOPENSSL_NO_MDC2 -DOPENSSL_NO_RC5 -DOPENSSL_NO_RFC3779 -DOPENSSL_NO_SEED -DOPENSSL_NO_TLSEXT 
 PEX_LIBS= 
 EX_LIBS= -ldl
 EXE_EXT= 
@@ -117,17 +86,17 @@ ASFLAG=$(CFLAG)
 PROCESSOR= 
 
 # CPUID module collects small commonly used assembler snippets
-CPUID_OBJ=
-BN_ASM= $(KBE_CONFIG)/bn_asm.o
-DES_ENC= $(KBE_CONFIG)/des_enc.o $(KBE_CONFIG)/fcrypt_b.o
-AES_ASM_OBJ= $(KBE_CONFIG)/aes_core.o $(KBE_CONFIG)/aes_cbc.o
-BF_ENC= $(KBE_CONFIG)/bf_enc.o
-CAST_ENC= $(KBE_CONFIG)/c_enc.o
-RC4_ENC= $(KBE_CONFIG)/rc4_enc.o $(KBE_CONFIG)/rc4_skey.o
-RC5_ENC= $(KBE_CONFIG)/rc5_enc.o
-MD5_ASM_OBJ=
-SHA1_ASM_OBJ=
-RMD160_ASM_OBJ=
+CPUID_OBJ= 
+BN_ASM= bn_asm.o
+DES_ENC= des_enc.o fcrypt_b.o
+AES_ASM_OBJ= aes_core.o aes_cbc.o
+BF_ENC= bf_enc.o
+CAST_ENC= c_enc.o
+RC4_ENC= rc4_enc.o
+RC5_ENC= rc5_enc.o
+MD5_ASM_OBJ= 
+SHA1_ASM_OBJ= 
+RMD160_ASM_OBJ= 
 
 # KRB5 stuff
 KRB5_INCLUDES=
@@ -143,9 +112,9 @@ SHLIBDIRS= crypto ssl
 # dirs in crypto to build
 SDIRS=  \
 	objects \
-	md4 md5 sha hmac ripemd \
-	aes idea bf \
-	bn ec rsa ecdsa ecdh dso engine \
+	md2 md4 md5 sha hmac ripemd \
+	des aes rc2 rc4 idea bf cast \
+	bn ec rsa dsa ecdsa dh ecdh dso engine \
 	buffer bio stack lhash rand err \
 	evp asn1 pem x509 x509v3 conf txt_db pkcs7 pkcs12 comp ocsp ui krb5 \
 	store pqueue
@@ -173,9 +142,7 @@ SHARED_CRYPTO=libcrypto$(SHLIB_EXT)
 SHARED_SSL=libssl$(SHLIB_EXT)
 SHARED_LIBS=
 SHARED_LIBS_LINK_EXTS=.so.$(SHLIB_MAJOR) .so
-ifdef x86_64
 SHARED_LDFLAGS=-m64
-endif
 
 GENERAL=        Makefile
 BASENAME=       openssl
@@ -185,12 +152,7 @@ WTARFILE=       $(NAME)-win.tar
 EXHEADER=       e_os2.h
 HEADER=         e_os.h
 
-.PHONY: all
-
-# kbe: disabled the 'all' rule, as we only ever invoke
-#			via the 'build_crypto' or 'build_ssl' rules
-#all: Makefile build_all openssl.pc libssl.pc libcrypto.pc
-all:: build_crypto build_ssl
+all: Makefile build_all openssl.pc libssl.pc libcrypto.pc
 
 # as we stick to -e, CLEARENV ensures that local variables in lower
 # Makefiles remain local and variable. $${VAR+VAR} is tribute to Korn
@@ -231,8 +193,6 @@ BUILDENV=	PLATFORM='${PLATFORM}' PROCESSOR='${PROCESSOR}' \
 		SHA1_ASM_OBJ='${SHA1_ASM_OBJ}'			\
 		MD5_ASM_OBJ='${MD5_ASM_OBJ}'			\
 		RMD160_ASM_OBJ='${RMD160_ASM_OBJ}'		\
-		KBELIBDIR='${KBELIBDIR}' \
-		KBE_CONFIG='${KBE_CONFIG}' \
 		THIS=$${THIS:-$@} MAKEFILE=Makefile MAKEOVERRIDES=
 # MAKEOVERRIDES= effectively "equalizes" GNU-ish and SysV-ish make flavors,
 # which in turn eliminates ambiguities in variable treatment with -e.
@@ -265,17 +225,17 @@ reflect:
 	@[ -n "$(THIS)" ] && $(CLEARENV) && $(MAKE) $(THIS) -e $(BUILDENV)
 
 sub_all: build_all
-build_all: build_libs
+build_all: build_libs build_apps build_tests build_tools
 
 build_libs: build_crypto build_ssl build_engines
 
 build_crypto:
-	@+dir=crypto; target=all; $(BUILD_ONE_CMD)
+	@dir=crypto; target=all; $(BUILD_ONE_CMD)
 build_ssl:
-	@+dir=ssl; target=all; $(BUILD_ONE_CMD)
+	@dir=ssl; target=all; $(BUILD_ONE_CMD)
 build_engines:
 	@dir=engines; target=all; $(BUILD_ONE_CMD)
-build_apps: build_libs
+build_apps:
 	@dir=apps; target=all; $(BUILD_ONE_CMD)
 build_tests:
 	@dir=test; target=all; $(BUILD_ONE_CMD)
@@ -286,7 +246,7 @@ all_testapps: build_libs build_testapps
 build_testapps:
 	@dir=crypto; target=testapps; $(BUILD_ONE_CMD)
 
-libcrypto$(SHLIB_EXT): $(KBELIBDIR)/libcrypto.a
+libcrypto$(SHLIB_EXT): libcrypto.a
 	@if [ "$(SHLIB_TARGET)" != "" ]; then \
 		$(MAKE) SHLIBDIRS=crypto build-shared; \
 	else \
@@ -294,7 +254,7 @@ libcrypto$(SHLIB_EXT): $(KBELIBDIR)/libcrypto.a
 		exit 1; \
 	fi
 
-libssl$(SHLIB_EXT): libcrypto$(SHLIB_EXT) $(KBELIBDIR)/libssl.a
+libssl$(SHLIB_EXT): libcrypto$(SHLIB_EXT) libssl.a
 	@if [ "$(SHLIB_TARGET)" != "" ]; then \
 		$(MAKE) SHLIBDIRS=ssl SHLIBDEPS='-lcrypto' build-shared; \
 	else \
@@ -379,18 +339,17 @@ openssl.pc: Makefile
 	    echo 'Libs: -L$${libdir} -lssl -lcrypto $(EX_LIBS)'; \
 	    echo 'Cflags: -I$${includedir} $(KRB5_INCLUDES)' ) > openssl.pc
 
-# Makefile: Makefile.org Configure config
-# 	@echo "Makefile is older than Makefile.org, Configure or config."
-# 	@echo "Reconfigure the source tree (via './config' or 'perl Configure'), please."
-# 	@false
+Makefile: Makefile.org Configure config
+	@echo "Makefile is older than Makefile.org, Configure or config."
+	@echo "Reconfigure the source tree (via './config' or 'perl Configure'), please."
+	@false
 
 libclean:
 	rm -f *.map *.so *.so.* *.dll engines/*.so engines/*.dll *.a engines/*.a */lib */*/lib
-	rm -f $(KBELIBDIR)/libcrypto.a $(KBELIBDIR)/libssl.a
 
-clean::	libclean
+clean:	libclean
 	rm -f shlib/*.o *.o core a.out fluff rehash.time testlog make.log cctest cctest.c
-	@+set -e; target=clean; $(RECURSIVE_BUILD_CMD)
+	@set -e; target=clean; $(RECURSIVE_BUILD_CMD)
 	rm -f $(LIBS)
 	rm -f openssl.pc libssl.pc libcrypto.pc
 	rm -f speed.* .pure
@@ -516,8 +475,7 @@ dist:
 dist_pem_h:
 	(cd crypto/pem; $(MAKE) -e $(BUILDENV) pem.h; $(MAKE) clean)
 
-# kbe: disabling the install target which should not be used
-#install: all install_docs install_sw
+install: all install_docs install_sw
 
 install_sw:
 	@$(PERL) $(TOP)/util/mkdir-p.pl $(INSTALL_PREFIX)$(INSTALLTOP)/bin \
