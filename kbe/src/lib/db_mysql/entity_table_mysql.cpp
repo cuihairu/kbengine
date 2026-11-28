@@ -62,7 +62,7 @@ bool sync_item_to_db(DBInterface* dbi,
 
 	char __sql_str__[MAX_BUF];
 
-	kbe_snprintf(__sql_str__, MAX_BUF, "ALTER TABLE `"ENTITY_TABLE_PERFIX"_%s` ADD `%s` %s;",
+	kbe_snprintf(__sql_str__, MAX_BUF, "ALTER TABLE `" ENTITY_TABLE_PERFIX"_%s` ADD `%s` %s;",
 		tablename, itemname, datatype);	
 
 	try
@@ -75,7 +75,7 @@ bool sync_item_to_db(DBInterface* dbi,
 
 	if(dbi->getlasterror() == 1060)	
 	{
-		kbe_snprintf(__sql_str__, MAX_BUF, "ALTER TABLE `"ENTITY_TABLE_PERFIX"_%s` MODIFY COLUMN `%s` %s;",	
+		kbe_snprintf(__sql_str__, MAX_BUF, "ALTER TABLE `" ENTITY_TABLE_PERFIX"_%s` MODIFY COLUMN `%s` %s;",	
 			tablename, itemname, datatype);
 
 		try
@@ -211,11 +211,11 @@ bool EntityTableMysql::syncToDB(DBInterface* dbi)
 	std::string exItems = "";
 
 	if(this->isChild())
-		exItems = ", "TABLE_PARENTID_CONST_STR" bigint(20) NOT NULL, INDEX("TABLE_PARENTID_CONST_STR")";
+		exItems = ", " TABLE_PARENTID_CONST_STR" bigint(20) NOT NULL, INDEX(" TABLE_PARENTID_CONST_STR")";
 
-	kbe_snprintf(sql_str, MAX_BUF, "CREATE TABLE IF NOT EXISTS "ENTITY_TABLE_PERFIX"_%s "
+	kbe_snprintf(sql_str, MAX_BUF, "CREATE TABLE IF NOT EXISTS " ENTITY_TABLE_PERFIX"_%s "
 			"(id bigint(20) AUTO_INCREMENT, PRIMARY KEY idKey (id)%s)"
-		"ENGINE="MYSQL_ENGINE_TYPE, 
+		"ENGINE=" MYSQL_ENGINE_TYPE, 
 		tableName(), exItems.c_str());
 
 	try
@@ -1246,7 +1246,7 @@ void EntityTableItemMysql_DIGIT::getWriteSqlItem(DBInterface* dbi, MemoryStream*
 	{
 		int64 v;
 		(*s) >> v;
-		kbe_snprintf(pSotvs->sqlval, MAX_BUF, "%"PRI64, v);
+		kbe_snprintf(pSotvs->sqlval, MAX_BUF, "%" PRI64, v);
 	}
 	else if(dataSType_ == "UINT8")
 	{
@@ -1270,7 +1270,7 @@ void EntityTableItemMysql_DIGIT::getWriteSqlItem(DBInterface* dbi, MemoryStream*
 	{
 		uint64 v;
 		(*s) >> v;
-		kbe_snprintf(pSotvs->sqlval, MAX_BUF, "%"PRIu64, v);
+		kbe_snprintf(pSotvs->sqlval, MAX_BUF, "%" PRIu64, v);
 	}
 	else if(dataSType_ == "FLOAT")
 	{
