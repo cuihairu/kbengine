@@ -74,7 +74,20 @@ All paths relative to `kbe/src/`:
      OpenSSL 0.9.8g build system no longer generates a working
      Makefile (object paths like `/xxx.o`), so `_ssl` cannot link.
      A game server does not need Python SSL.
-   - `Modules/Makefile`: `OPT` changed from `-O3` to `-O2`
+   - top-level `Makefile`: `OPT` changed from `-O3` to `-O2`
+   - **the pins are enforced at the configure level, not only in the
+     committed generated files**: a fresh checkout regenerates
+     `Makefile`/`pyconfig.h` (mtime ordering after clone) and the
+     regenerated values must already be correct. The committed
+     `configure` script is patched: pymalloc defaults to OFF (the
+     `m` ABI suffix is added unconditionally so `libpython3.2m`
+     keeps its name) and the gcc `OPT` default is `-O2`. Without
+     this, a regenerated `pyconfig.h` re-enables pymalloc and the
+     interpreter segfaults. `Modules/config.c` is committed in its
+     regenerated (`_ssl`-less) form. `Makefile` itself is not
+     patched: it carries per-machine absolute paths that every build
+     regenerates (upstream commits one with its own build paths)
+     and the patched configure reproduces the committed values.
    - `install-sh`, `configure`, `config.guess`, `config.sub`: needs
      `chmod +x` (lost exec bit in packaging)
    - Python interpreter at `lib/python/python` builds and runs
@@ -170,6 +183,18 @@ All paths relative to `kbe/src/`:
     `*** buffer overflow detected ***`. The limit is now
     `len / sizeof(wchar_t)`; `wchar2char`'s `wcstombs` counts bytes
     and was already correct.
+
+13. **OpenSSL `opensslconf.h`** — upstream commits a stale pair
+    (`include/openssl/opensslconf.h` and `crypto/opensslconf.h`)
+    that hard-disables CAST/DES/DH/DSA/MD2/RC2/RC4 (`#define
+    OPENSSL_NO_MD2` etc.), so `crypto/md2` aborts with
+    `#error MD2 is disabled.` and `libcrypto.a` never completes.
+    Both copies are replaced with the output of
+    `perl Configure linux-x86_64 no-asm no-shared` — the same
+    platform the committed top-level openssl `Makefile` was
+    generated for — and committed, like the Windows apr headers
+    (see BUILD-WINDOWS.md deviation 7). `crypto/buildinf.h` needs
+    no care: the crypto Makefile regenerates it on every build.
 
 Note on the remaining prebuilt archives: the upstream repository also
 ships 2013-era prebuilt `libapr-1.a`/`libaprutil-1.a`/`libexpat.a`

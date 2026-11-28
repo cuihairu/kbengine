@@ -5613,11 +5613,11 @@ then
 		# debug builds.
 		OPT="-g -O0 -Wall $STRICT_PROTO"
 	    else
-		OPT="-g $WRAP -O3 -Wall $STRICT_PROTO"
+		OPT="-g $WRAP -O2 -Wall $STRICT_PROTO"
 	    fi
 	    ;;
 	*)
-	    OPT="-O3 -Wall $STRICT_PROTO"
+	    OPT="-O2 -Wall $STRICT_PROTO"
 	    ;;
 	esac
 	case $ac_sys_system in
@@ -9438,9 +9438,12 @@ fi
 
 if test -z "$with_pymalloc"
 then
-    with_pymalloc="yes"
-    ABIFLAGS="${ABIFLAGS}m"
+    with_pymalloc="no"
 fi
+# pymalloc's 8-byte alignment breaks gcc15's 16-byte malloc alignment
+# assumption; the m ABI suffix stays regardless so libpython3.2m
+# keeps its name.
+ABIFLAGS="${ABIFLAGS}m"
 if test "$with_pymalloc" != "no"
 then
 

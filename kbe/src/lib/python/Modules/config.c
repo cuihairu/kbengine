@@ -39,7 +39,6 @@ extern PyObject* PyInit__locale(void);
 extern PyObject* PyInit__io(void);
 extern PyObject* PyInit_zipimport(void);
 extern PyObject* PyInit__symtable(void);
-extern PyObject* PyInit__ssl(void);
 extern PyObject* PyInit_xxsubtype(void);
 
 /* -- ADDMODULE MARKER 1 -- */
@@ -69,7 +68,6 @@ struct _inittab _PyImport_Inittab[] = {
 	{"_io", PyInit__io},
 	{"zipimport", PyInit_zipimport},
 	{"_symtable", PyInit__symtable},
-	{"_ssl", PyInit__ssl},
 	{"xxsubtype", PyInit_xxsubtype},
 
 /* -- ADDMODULE MARKER 2 -- */

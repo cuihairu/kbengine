@@ -1127,7 +1127,7 @@
 /* #undef WITH_NEXT_FRAMEWORK */
 
 /* Define if you want to compile in Python-specific mallocs */
-/* #undef WITH_PYMALLOC: 8-byte pymalloc alignment breaks gcc15 16-byte malloc alignment assumption */
+/* #undef WITH_PYMALLOC */
 
 /* Define if you want to compile in rudimentary thread support */
 #define WITH_THREAD 1
