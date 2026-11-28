@@ -22,8 +22,35 @@ branch stays clean. The tag points at the untouched upstream commit.
 | `tools/vcxproj-convert.py` | VS2008 `.vcproj` -> `.vcxproj` converter (stdlib only) |
 | `BUILD-LINUX.md` | Linux build steps + deviations |
 | `BUILD-WINDOWS.md` | Windows build steps + deviations |
+| `pkg/` | start/stop wrappers shipped inside the release archives |
 | `fetch-binaries.sh` | bash: download + verify release assets for testing |
 | `fetch-binaries.ps1` | PowerShell: same for Windows hosts |
+
+## Release package layout
+
+Both archives extract a single `kbe/` directory:
+
+```
+kbe/
+  start_server.sh|.bat     # env defaults + full cluster start (11 apps)
+  stop_server.sh|.bat      # cluster stop
+  bin/Hybrid64/            # Linux: 11 stripped server binaries + upstream launch scripts
+  bin/Hybrid/              # Windows: 11 exes + libmysql.dll + dbghelp.dll
+  res/                     # engine res + demo/res assets merged (single KBE_RES_PATH)
+```
+
+`kbe/res/Media` (68 MB of client media the server never opens) is not
+shipped; it remains in the git tree.
+
+Runtime requirements:
+
+- **Linux**: dbmgr dynamically links the system MySQL/MariaDB client
+  library and `libtirpc` (install `mariadb-client`/`libtirpc3` or
+  their distro equivalents). dbmgr needs a reachable MySQL server
+  with a `kbe` database (upstream demo settings use `kbe`/`kbe`
+  on localhost).
+- **Windows**: the exes are MSVC x86 builds — install the VC++
+  redistributable (2015-2022 x86 covers v145-built binaries).
 
 ## Downloading prebuilt binaries (testing)
 
@@ -31,9 +58,8 @@ branch stays clean. The tag points at the untouched upstream commit.
 ./fetch-binaries.sh          # downloads kbengine-0.1.2-linux64.tar.gz + SHA256SUMS, verifies
 ```
 
-Then point `KBE_ROOT` at the extracted tree and start server apps from
-`kbe/bin/Hybrid64/` (Linux) or `kbe/bin/Hybrid/` (Windows). See the docs
-above for the full environment-variable contract.
+Then `cd kbe && ./start_server.sh` (Linux) or `cd kbe && start_server.bat`
+(Windows). See the docs above for the full environment-variable contract.
 
 ## Why not cmake
 
