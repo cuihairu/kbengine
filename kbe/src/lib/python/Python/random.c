@@ -8,7 +8,7 @@
 #ifdef Py_DEBUG
 int _Py_HashSecret_Initialized = 0;
 #else
-static int _Py_HashSecret_Initialized = 0;
+int _Py_HashSecret_Initialized = 0;
 #endif
 
 #ifdef MS_WINDOWS

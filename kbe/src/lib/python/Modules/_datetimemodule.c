@@ -3,6 +3,8 @@
  */
 
 #include "Python.h"
+
+extern int _Py_HashSecret_Initialized;
 #include "structmember.h"
 
 #include <time.h>

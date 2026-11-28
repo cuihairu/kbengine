@@ -508,9 +508,10 @@ Py_Main(int argc, wchar_t **argv)
             Py_FatalError(
                "not enough memory to copy PYTHONWARNINGS");
         wcscpy(buf, wp);
-        for (warning = wcstok(buf, L",");
+        wchar_t *state = NULL;
+        for (warning = wcstok(buf, L",", &state);
              warning != NULL;
-             warning = wcstok(NULL, L",")) {
+             warning = wcstok(NULL, L",", &state)) {
             PySys_AddWarnOption(warning);
         }
         free(buf);

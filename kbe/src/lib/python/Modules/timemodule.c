@@ -34,7 +34,7 @@ static BOOL WINAPI PyCtrlHandler(DWORD dwCtrlType)
 }
 static long main_thread;
 
-#if defined(__BORLANDC__)
+#if defined(__BORLANDC__) || defined(_MSC_VER)
 /* These overrides not needed for Win32 */
 #define timezone _timezone
 #define tzname _tzname
