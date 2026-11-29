@@ -27,6 +27,9 @@ endif()
 
 include(KBEngineOptions)
 
+# Python 3.10+ raises SystemError for '#' argument formats without this define.
+add_compile_definitions(PY_SSIZE_T_CLEAN)
+
 if(KBE_ENABLE_CODE_COVERAGE)
   message(STATUS "KBEngine: code coverage enabled")
 

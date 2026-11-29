@@ -131,6 +131,8 @@ endif
 
 ifdef USE_PYTHON
 USE_KBE_PYTHON = 1
+# Python 3.10+ raises SystemError for '#' formats without this define.
+CPPFLAGS += -DPY_SSIZE_T_CLEAN
 KBE_INCLUDES += -I $(KBE_ROOT)/kbe/src/lib/python/Include
 KBE_INCLUDES += -I $(KBE_ROOT)/kbe/src/lib/python
 LDLIBS += -l$(PYTHONLIB) -lpthread -lutil -ldl
