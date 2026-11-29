@@ -1081,6 +1081,7 @@ void Loginapp::login(Network::Channel* pChannel, MemoryStream& s)
 	{
 		SCRIPT_ERROR_CHECK();
 		_loginFailed(pChannel, loginName, SERVER_ERR_OP_FAILED, datas, true);
+		return;
 	}
 
 	PendingLoginMgr::PLInfos* ptinfos = pendingLoginMgr_.find(loginName);
