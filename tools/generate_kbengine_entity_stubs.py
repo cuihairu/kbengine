@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import sys
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
@@ -213,9 +214,17 @@ class TypeRegistry:
 
         for field_node in node:
             field_name = field_node.tag.strip()
-            field_type = node_value(field_node.find("Type"))
-            if not field_name or not field_type:
+            type_node = field_node.find("Type")
+            if not field_name or type_node is None:
                 continue
+            field_type = node_value(type_node)
+            if not field_type:
+                continue
+            # inline ARRAY <of>:保留元素类型文本,让 render 能沿 <of> 递归展开
+            if field_type.upper() == "ARRAY":
+                of_node = type_node.find("of")
+                if of_node is not None:
+                    field_type = f"ARRAY of {node_value(of_node)}"
             fields[field_name] = field_type
 
         return fields
@@ -230,6 +239,11 @@ class TypeRegistry:
 
         if type_name in seen:
             return "Any"
+
+        # inline ARRAY <of> 文本:递归展开元素类型（datatype.cpp:1671-1691 的 <of> 递归语义）
+        if upper.startswith("ARRAY OF "):
+            element = type_name[len("ARRAY of "):]
+            return f"list[{self._render(element, seen)}]"
 
         descriptor = self._descriptors.get(type_name)
         if descriptor is None:
@@ -288,6 +302,246 @@ class TypeRegistry:
                 descriptors[type_name] = descriptor
 
         seen.remove(type_name)
+
+    @property
+    def scripts_dir(self) -> Path:
+        """scripts/ 目录（types.xml 位于 <scripts>/entity_defs/types.xml，向上两级）。"""
+        return self.types_path.parent.parent
+
+    @property
+    def user_type_dir(self) -> Path:
+        return self.scripts_dir / "user_type"
+
+
+@dataclass
+class RealFaceField:
+    """real-face 类中的一个 `self.<name> = ...` 字段（AST 提取，非正则）。"""
+
+    name: str
+    # 赋值右侧的裸文本（供下游类型展开；未解析为标量时保留原始文本）。
+    rhs: str
+    # createObjFromDict 里 `inst.<name> = ...dictData.get("wireKey")...` 对应的 wire 键；
+    # pack 形态（`self._dict = {...}`）无单一 wire 键 → None。
+    wire_key: str | None = None
+
+
+@dataclass
+class RealFaceResolution:
+    """implemented_by 解析出的 real-face 结果（真类型名 + 字段）。"""
+
+    module: str
+    symbol: str
+    real_class: str | None
+    fields: list[RealFaceField]
+    # 解析失败/不诚实的原始原因（生成器静默回退到只保留 wire face）。
+    reason: str | None = None
+
+
+def _split_implemented_by(implemented_by: str) -> tuple[str, str] | None:
+    """implementedBy 值按 `.` 拆段，必须恰好两段 module.Symbol（引擎 loadImplModule
+    datatype.cpp:2333 的约束）；非法值 → None。"""
+    value = (implemented_by or "").strip()
+    parts = [part for part in value.split(".") if part]
+    if len(parts) != 2:
+        return None
+    return parts[0], parts[1]
+
+
+def _module_file_path(registry: TypeRegistry, module: str) -> Path | None:
+    """实现模块文件：<scripts>/user_type/<module>.py；缺失 → None。"""
+    candidate = registry.user_type_dir / f"{module}.py"
+    return candidate if candidate.exists() else None
+
+
+def _ast_real_class_and_fields(source: str, symbol: str) -> tuple[str | None, list[RealFaceField], str | None]:
+    """用 Python stdlib `ast`（真 AST，非正则）从实现文件解析 real-face：
+
+    - 真类型 = 类里 createObjFromDict 方法体 `return X()` / `inst = X(); return inst` 的 X；
+      退化时回退为「实例赋值 symbol = X()」的 X（function/instance-assignment 装载形态）。
+    - 字段 = 该类的 __init__ 方法体里所有 `self.<name> = ...`。
+    - 无法静态解析 → (None, [], reason)，生成器诚实回退。
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        return None, [], f"语法错误: {exc}"
+
+    classes: dict[str, ast.ClassDef] = {}
+    # 方法名 → (return 构造类名 | None)
+    create_return: dict[str, str | None] = {}
+    instance_assignment: dict[str, str] = {}
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            classes[node.name] = node
+            create_return[node.name] = None
+
+    # 真类型锚 1：createObjFromDict 的 return 构造类
+    for cls_name, cls_node in classes.items():
+        for item in cls_node.body:
+            if isinstance(item, ast.FunctionDef) and item.name == "createObjFromDict":
+                create_return[cls_name] = _return_constructed_class(item)
+
+    # 真类型锚 2：模块级 `symbol = SomeClass()` 实例赋值（instance-assignment 装载形态）
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == symbol:
+                    called = _called_class_name(node.value)
+                    if called is not None:
+                        instance_assignment[symbol] = called
+
+    # 优先 createObjFromDict 的返回类（最权威）；否则回退实例赋值
+    real_class: str | None = None
+    for cls_name, returned in create_return.items():
+        if returned is not None:
+            real_class = returned
+            break
+    if real_class is None:
+        real_class = instance_assignment.get(symbol)
+
+    if real_class is None or real_class not in classes:
+        return None, [], "createObjFromDict 返回值/实例赋值无法静态解析出类"
+
+    fields = _init_fields(classes[real_class])
+    # 补充 member → wire_key 映射（来自 createObjFromDict 里 inst.<member> = ...dictData.get("k")...）
+    wire_keys = _create_obj_from_dict_member_wire_keys(classes[real_class])
+    for field_obj in fields:
+        field_obj.wire_key = wire_keys.get(field_obj.name)
+    return real_class, fields, None
+
+
+def _return_constructed_class(func: ast.FunctionDef) -> str | None:
+    """createObjFromDict 方法体的 return 构造类：直接 `return X()` 或 `inst = X(); return inst`。"""
+    local_calls: dict[str, str] = {}
+    for stmt in func.body:
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                if isinstance(target, ast.Name):
+                    called = _called_class_name(stmt.value)
+                    if called is not None:
+                        local_calls[target.id] = called
+        elif isinstance(stmt, ast.Return):
+            direct = _called_class_name(stmt.value)
+            if direct is not None:
+                return direct
+            if isinstance(stmt.value, ast.Name) and stmt.value.id in local_calls:
+                return local_calls[stmt.value.id]
+    return None
+
+
+def _called_class_name(expr: ast.expr | None) -> str | None:
+    """裸 `X(...)` 调用的被调类名（只有裸 Name callee 才算构造器，方法调用不算）。"""
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name):
+        return expr.func.id
+    return None
+
+
+def _init_fields(cls_node: ast.ClassDef) -> list[RealFaceField]:
+    """__init__ 方法体所有 `self.<name> = ...` 字段（裸 self 成员赋值）。"""
+    fields: list[RealFaceField] = []
+    seen: set[str] = set()
+    init = next((item for item in cls_node.body if isinstance(item, ast.FunctionDef) and item.name == "__init__"), None)
+    if init is None:
+        return fields
+    for stmt in init.body:
+        if not isinstance(stmt, ast.Assign):
+            continue
+        for target in stmt.targets:
+            if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == "self":
+                name = target.attr
+                if name in seen:
+                    continue
+                seen.add(name)
+                fields.append(RealFaceField(name=name, rhs=ast.unparse(stmt.value)))
+    return fields
+
+
+def _create_obj_from_dict_member_wire_keys(cls_node: ast.ClassDef) -> dict[str, str]:
+    """createObjFromDict 体内的 `inst.<member> = <含 dictData.get("k")/["k"] 的表达式>`，
+    建立 member → wire_key 映射（rename 形态）；pack 形态（RHS 是 dict 字面量）不下钻。"""
+    mapping: dict[str, str] = {}
+    method = next(
+        (item for item in cls_node.body if isinstance(item, ast.FunctionDef) and item.name == "createObjFromDict"),
+        None,
+    )
+    if method is None:
+        return mapping
+    # dict 参数名：第一个非 self/cls 形参
+    dict_param = _dict_param_name(method)
+    if dict_param is None:
+        return mapping
+    for stmt in method.body:
+        if not isinstance(stmt, ast.Assign):
+            continue
+        for target in stmt.targets:
+            if not (isinstance(target, ast.Attribute) and target.attr):
+                continue
+            member = target.attr
+            if member in mapping:
+                continue
+            # pack 形态：RHS 是 dict 字面量 → 无单一 wire 键
+            if isinstance(stmt.value, ast.Dict):
+                continue
+            key = _dict_get_key(stmt.value, dict_param)
+            if key is not None:
+                mapping[member] = key
+    return mapping
+
+
+def _dict_param_name(method: ast.FunctionDef) -> str | None:
+    """createObjFromDict 的 dict 参数名（首个非 self/cls 形参）。"""
+    args = method.args
+    positional = list(args.posonlyargs) + list(args.args)
+    for arg in positional:
+        if arg.arg not in ("self", "cls"):
+            return arg.arg
+    return None
+
+
+def _dict_get_key(expr: ast.expr, dict_param: str) -> str | None:
+    """从表达式里找 `dictParam.get("k", ...)` / `dictParam["k"]` 的字面密钥；无 → None。"""
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute):
+        attr = expr.func
+        if isinstance(attr.value, ast.Name) and attr.value.id == dict_param and attr.attr == "get":
+            if expr.args and isinstance(expr.args[0], ast.Constant) and isinstance(expr.args[0].value, str):
+                return expr.args[0].value
+    if isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Name):
+        if expr.value.id == dict_param and isinstance(expr.slice, ast.Constant) and isinstance(expr.slice.value, str):
+            return expr.slice.value
+    # 包裹在 list(...)/int(...)/float(...) 等调用里：下钻到首个实参再找
+    if isinstance(expr, ast.Call):
+        for arg in expr.args:
+            found = _dict_get_key(arg, dict_param)
+            if found is not None:
+                return found
+    return None
+
+
+def resolve_impl_real_face(
+    registry: TypeRegistry,
+    implemented_by: str,
+) -> RealFaceResolution | None:
+    """把 implemented_by 解析为 real-face（真类型 + 字段），失败/不诚实 → None。"""
+    split = _split_implemented_by(implemented_by)
+    if split is None:
+        return None
+    module, symbol = split
+    path = _module_file_path(registry, module)
+    if path is None:
+        return None
+    try:
+        source = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    real_class, fields, reason = _ast_real_class_and_fields(source, symbol)
+    return RealFaceResolution(
+        module=module,
+        symbol=symbol,
+        real_class=real_class,
+        fields=fields,
+        reason=reason,
+    )
 
 
 class EntityDefParser:
@@ -812,9 +1066,55 @@ def render_typed_dict_blocks(type_registry: TypeRegistry, type_names: list[str])
             lines.append("    pass")
         lines.append("")
 
-    if lines[-1] == "":
+    # real-face:为带 implemented_by 的 FIXED_DICT 一并生成真实类型 TypedDict（真 AST 解析）
+    real_face_lines = render_real_face_blocks(type_registry, type_names)
+    if real_face_lines:
+        lines.extend(real_face_lines)
+
+    if lines and lines[-1] == "":
         lines.pop()
 
+    return lines
+
+
+def render_real_face_blocks(type_registry: TypeRegistry, type_names: list[str]) -> list[str]:
+    """real-face TypedDict：解析 implemented_by → 真类型 → __init__ 字段，
+    字段类型沿 wire `<Properties>` 声明递归展开（ARRAY <of> → list[元素]）。"""
+    descriptors = type_registry.collect_fixed_dict_descriptors(type_names)
+    if not descriptors:
+        return []
+
+    lines: list[str] = []
+    emitted: set[str] = set()
+    for alias_name, descriptor in descriptors.items():
+        if not descriptor.implemented_by:
+            continue
+        resolution = resolve_impl_real_face(type_registry, descriptor.implemented_by)
+        if resolution is None or resolution.real_class is None:
+            continue
+        if resolution.real_class in emitted:
+            continue
+        emitted.add(resolution.real_class)
+
+        lines.append(f"class {resolution.real_class}(TypedDict):")
+        if not resolution.fields:
+            lines.append("    pass")
+        else:
+            for field_obj in resolution.fields:
+                if field_obj.wire_key is not None and field_obj.wire_key in descriptor.fields:
+                    # rename 形态：字段类型 = 该 wire 键声明类型的递归展开（ARRAY <of> 沿链展开）
+                    field_type = type_registry.render(descriptor.fields[field_obj.wire_key])
+                elif field_obj.wire_key is None:
+                    # pack 形态：成员就是 wire 字典本身 → 类型即 wire TypedDict 别名
+                    field_type = alias_name
+                else:
+                    # wire 键不在声明集：诚实回退 Any，不猜
+                    field_type = "Any"
+                lines.append(f"    {field_obj.name}: {field_type}")
+        lines.append("")
+
+    if lines and lines[-1] == "":
+        lines.pop()
     return lines
 
 
