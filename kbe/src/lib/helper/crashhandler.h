@@ -44,8 +44,8 @@ BOOL CALLBACK dumpCallback(
 															EXCEPTION_EXECUTE_HANDLER) {																			\
 									printf("%x\n", exceptionCode);																									\
 									wchar_t msg[512];																												\
-									wsprintf(msg, L"Exception happened. Exception code is %x.", exceptionCode);														\
-									MessageBox(NULL, msg, L"Exception", MB_OK);																						\
+									wsprintfW(msg, L"Exception happened. Exception code is %x.", exceptionCode);														\
+									MessageBoxW(NULL, msg, L"Exception", MB_OK);																						\
 								}
 #else
 	#define THREAD_TRY_EXECUTION 
